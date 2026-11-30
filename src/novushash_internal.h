@@ -26,14 +26,21 @@
 
 typedef Hash (*HashFunction)(const void *);
 
+
 typedef enum {
     TYPE_EMPTY,
     TYPE_INT,
     TYPE_FLOAT,
     TYPE_DOUBLE,
     TYPE_STRING,
-    TYPE_PTR
+    TYPE_PTR,
+    TYPE_COORDS
 } ValueType;
+
+typedef struct {
+    int *coordinates;
+    int size;
+} Coordinates;
 
 typedef union {
     int i;
@@ -41,12 +48,18 @@ typedef union {
     double d;
     char *s;
     uintptr_t p;
+    Coordinates c;
 } ValueData;
 
 typedef struct {
     ValueData data;
     ValueType type;
 } Value;
+
+typedef struct {
+    int *coordinates;
+    int size;
+} Coordinates;
 
 typedef struct Key {
     ValueData key;
@@ -70,10 +83,18 @@ typedef struct {
     size_t capacity;
 } Bucket;
 
-typedef struct {
+typedef struct { 
     Bucket *buckets;
     size_t size;
     size_t capacity;
 } HashMap;
+
+
+
+HashMap* createHashMap(int size_power);  // what power of 2 for starting size  
+bool removeKey(ValueData key, ValueType key_type);
+
+
+
 
 #endif
