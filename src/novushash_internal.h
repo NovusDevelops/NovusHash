@@ -1,4 +1,4 @@
-#ifndef HASHMAP_H
+﻿#ifndef HASHMAP_H
 #define HASHMAP_H
 
 #include <stdint.h>
@@ -24,6 +24,8 @@
     #error "Unsupported hash size"
 #endif
 
+typedef Hash (*HashFunction)(const void *);
+
 typedef enum {
     TYPE_EMPTY,
     TYPE_INT,
@@ -46,7 +48,15 @@ typedef struct {
     ValueType type;
 } Value;
 
-typedef Value Key;
+typedef struct Key {
+    ValueData key;
+    ValueType type;
+
+    HashFunction hash_function;  // for rehashing on resize purposes.
+
+    Key *next;  // for link listing for key inserection
+    Key *prev;
+} Key;
 
 typedef struct {
     Hash hash;
