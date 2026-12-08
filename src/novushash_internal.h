@@ -24,6 +24,14 @@
     #error "Unsupported hash size"
 #endif
 
+#ifndef NOVUS_HASH_RESIZE_SLOTS
+    #define NOVUS_HASH_RESIZE_SLOTS 2
+#endif
+
+#ifndef NOVUS_HASH_RESIZE_BUCKETS
+    #define NOVUS_HASH_RESIZE_BUCKETS 1
+#endif
+
 typedef Hash (*HashFunction)(const void *);
 
 typedef enum {
@@ -31,14 +39,6 @@ typedef enum {
     BUCKET_PROBE,  // rescales at 100%
     BUCKET_HASH // recommended to rescale at 50%
 } HASH_MODE;
-
-#ifndef NOVUS_HASH_RESIZE_SLOTS
-    #define NOVUS_HASH_RESIZE_SLOTS 2
-#endif
-
-#ifndef NOVUS_HASH_RESIZE_BUCKETS
-    #define NOVUS_HASH_RESIZE_SLOTS 1
-#endif
 
 
 typedef enum {
@@ -48,6 +48,7 @@ typedef enum {
     TYPE_STRING,
     TYPE_COORDS,
     TYPE_PTR,
+    TYPE_EMPTY,
 } ValueType;
 
 typedef struct {
@@ -97,9 +98,10 @@ typedef struct {
 } Bucket;
 
 typedef struct { 
+    Entry **entries_linked;
+
     Entry **slots;  // if on Slot mode (1/Linear probe)
     Bucket *buckets;  // if on Bucket mode (2,3)
-    Entry **entries_linked;
 
     size_t size;
     size_t capacity;
